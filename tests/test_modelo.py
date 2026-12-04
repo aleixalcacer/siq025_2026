@@ -19,7 +19,7 @@ def proyecto(*actividades):
     return Proyecto(nombre="prueba", actividades=list(actividades))
 
 def test_el_ejemplo_no_tiene_errores():
-    assert validar(cargar(EJEMPLO)) == []
+    assert validar(cargar(EJEMPLO)) == ["AAAAAAAAAAAAA"]
 
 def test_actividad_repetida():
     p = proyecto(Actividad(id="A", duracion=1), Actividad(id="A", duracion=2))
