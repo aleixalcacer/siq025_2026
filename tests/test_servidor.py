@@ -30,7 +30,7 @@ def test_herramientas_registradas():
     tools = {t.name: t for t in asyncio.run(servidor.mcp.list_tools())}
     assert set(tools) == {"cargar_proyecto", "ver_proyecto",
                           "validar_proyecto", "modificar_actividad",
-                          "transporte"}
+                          "transporte", "camino_critico"}
     assert tools["cargar_proyecto"].input_schema["required"] == ["nombre"]
 
 
@@ -68,7 +68,9 @@ def test_un_cambio_invalido_no_guarda_nada(base):
     assert len(contexto.ACTIVO.actividades) == 2
 
 def test_sin_proyecto_cargado():
-    for nombre, args in [("ver_proyecto", {}), ("validar_proyecto", {}), ("modificar_actividad", {"id": "A", "duracion": 1}), ("transporte", {})]:
+    for nombre, args in [("ver_proyecto", {}), ("validar_proyecto", {}),
+                         ("modificar_actividad", {"id": "A", "duracion": 1}),
+                         ("transporte", {}), ("camino_critico", {})]:
         assert "No hay proyecto cargado" in llamar(nombre, args)["error"]
 
 
@@ -90,3 +92,13 @@ def test_transporte_con_errores():
     llamar("cargar_proyecto", {"nombre": "ejemplo"})
     contexto.ACTIVO.abastecimiento.destinos[0].demanda = 10_000    # más de lo que se produce
     assert llamar("transporte")["error"] == "El proyecto no es válido"
+
+
+def test_camino_critico():
+    llamar("cargar_proyecto", {"nombre": "ejemplo"})
+    r = llamar("camino_critico")
+    assert r["duracion"] == 38
+    assert r["criticas"] == ["B", "D", "E", "F"]
+    llamar("modificar_actividad", {"id": "A", "duracion": 10})   # A pasa a ser crítica
+    assert llamar("camino_critico")["duracion"] == 39
+
